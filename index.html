@@ -1,0 +1,126 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Northline | Canadian natural gas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#122d40;font:14px/1.45 Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102a3d;color:white;border-bottom:4px solid #12b4a0}
+main,.top{max-width:1280px;margin:auto;padding:22px 3%}.row,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,35px);letter-spacing:-1px}h2{font-size:17px}small,label,.note,footer{color:#50697a;font-size:12px}
+.brand,b.label{font:bold 11px monospace;letter-spacing:1.6px;text-transform:uppercase}.brand{color:#6ee2cd}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #c1cfd8;padding:7px 10px;border-radius:6px}
+button,select{cursor:pointer}button:hover{background:#d9f8f1}button{color:#12354a;font-weight:bold}
+.grid,.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:16px 0}
+.kpis{grid-template-columns:repeat(4,1fr)}article{background:white;border:1px solid #dce5ea;border-radius:11px;padding:17px;min-width:0}
+strong{display:block;font-size:29px;letter-spacing:-1px;margin:5px 0}b.label{color:#50697a}
+#brief{background:#d7eeed;border-left:4px solid #008477;padding:12px 16px;border-radius:4px}
+.chart svg{width:100%;display:block;overflow:visible}.chart{position:relative;margin-top:8px}.tip{position:absolute;top:0;pointer-events:none;padding:7px 10px;background:#102a3df5;color:white;border-radius:6px;font-size:12px}
+.legend{display:flex;gap:14px;font-size:12px;margin-top:5px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+#book{margin-top:16px}.controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:14px 0}input{display:block;width:125px;color:#15384b;font-size:15px;margin-top:4px}
+#stats{display:flex;flex-wrap:wrap;gap:10px 32px;background:#eff5f7;padding:10px 14px;border-radius:6px}#stats b{display:block;font-size:18px}
+footer{margin:20px 0}a{color:#006e67}summary{cursor:pointer;font-weight:bold}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #dce5ea;white-space:nowrap}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr;gap:8px}article{padding:12px}strong{font-size:23px}b.label{letter-spacing:.3px}.chart svg{min-height:128px}}
+</style>
+<header><div class=top><div><div class=brand>◆ NORTHLINE &nbsp; / &nbsp; ENERGY RESEARCH</div><h1>Canadian natural gas</h1><span id=period></span></div><button id=export>Download ledger ↓</button></div></header>
+<main>
+<div class=row><h2>Market overview</h2><div><label>Price history <select id=span><option value=0>Full history</option><option value=12>Last 12 months</option><option value=6>Last 6 months</option></select></label></div></div>
+<div class=kpis id=cards></div><div id=brief></div>
+<div class=grid>
+<article><h2>Benchmark prices</h2><small>Monthly averages · USD/MMBtu</small><div id=prices class=chart></div></article>
+<article><h2>AECO minus Henry Hub</h2><small>USD/MMBtu · Negative values indicate an Alberta discount</small><div id=basis class=chart></div></article>
+<article><h2>Canadian gas in storage</h2><small>Month-end inventory · billion cubic metres · full available series</small><div id=stocks class=chart></div></article>
+<article><div class=row><h2>Annualized volatility</h2><select aria-label="Rolling return window" id=win><option value=3>3 months</option><option value=6 selected>6 months</option><option value=12>12 months</option></select></div><small>Rolling standard deviation of monthly log returns · %</small><div id=vol class=chart></div></article>
+</div>
+<article id=book><div class=row><h2>Simulated portfolio P&amp;L</h2><button id=reset>Reset positions</button></div>
+<div class=controls><label>AECO · MMBtu<input id=qa type=number step=1000 value=10000></label><label>Henry Hub · MMBtu<input id=qh type=number step=1000 value=-10000></label><p class=note>Positive = long · Negative = short<br>Fixed exposure from the first displayed month. All amounts in USD.</p></div>
+<div id=stats></div><div class=grid><div><h2>Monthly change</h2><div id=pnl class=chart></div></div><div><h2>Cumulative P&amp;L</h2><div id=equity class=chart></div></div></div>
+<p class=note>Illustrative changes in monthly marks. No contract rolls, trading costs, transport, margin or financing. The monthly averages are not executable prices.</p></article>
+<article style="margin-top:15px;overflow:auto"><details><summary>Monthly ledger and leg attribution</summary><table id=ledger></table></details></article>
+<footer>Research dashboard by Ogbonnaya Nzie Ezichi · Historical snapshot · <a href="https://www.oilsandsmagazine.com/energy-statistics/oil-and-gas-prices">Oil Sands Magazine</a> supplies both prices in USD/MMBtu. AECO uses the near month. The Henry Hub series is shown as published, without assuming matching delivery dates. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601">Statistics Canada 25-10-0086-01</a> supplies national inventory. Missing months are never imputed. Volatility uses prior history when available.</footer>
+</main>
+<script>
+const data={"prices": [{"month": "2024-12", "aeco": 1.46, "d_aeco": 0.0, "aeco3": null, "aeco6": null, "aeco12": null, "henry": 3.41, "d_henry": 0.0, "henry3": null, "henry6": null, "henry12": null, "basis": -1.95}, {"month": "2025-01", "aeco": 1.4, "d_aeco": -0.06, "aeco3": null, "aeco6": null, "aeco12": null, "henry": 3.72, "d_henry": 0.31, "henry3": null, "henry6": null, "henry12": null, "basis": -2.32}, {"month": "2025-02", "aeco": 1.38, "d_aeco": -0.02, "aeco3": null, "aeco6": null, "aeco12": null, "henry": 3.74, "d_henry": 0.02, "henry3": null, "henry6": null, "henry12": null, "basis": -2.36}, {"month": "2025-03", "aeco": 1.5, "d_aeco": 0.12, "aeco3": 22.817106876730506, "aeco6": null, "aeco12": null, "henry": 4.14, "d_henry": 0.4, "henry3": 17.96857111723584, "henry6": null, "henry12": null, "basis": -2.64}, {"month": "2025-04", "aeco": 1.61, "d_aeco": 0.11, "aeco3": 18.42279515755092, "aeco6": null, "aeco12": null, "henry": 3.43, "d_henry": -0.71, "henry3": 51.11899171039966, "henry6": null, "henry12": null, "basis": -1.82}, {"month": "2025-05", "aeco": 1.37, "d_aeco": -0.24, "aeco3": 47.74975380247653, "aeco6": null, "aeco12": null, "henry": 3.46, "d_henry": 0.03, "henry3": 51.2505276032206, "henry6": null, "henry12": null, "basis": -2.09}, {"month": "2025-06", "aeco": 1.04, "d_aeco": -0.33, "aeco3": 61.141147503472084, "aeco6": 48.18919936764933, "aeco12": null, "henry": 3.64, "d_henry": 0.18, "henry3": 44.17277208068538, "henry6": 36.416632801523605, "henry12": null, "basis": -2.6}, {"month": "2025-07", "aeco": 0.58, "d_aeco": -0.46, "aeco3": 75.71598128299496, "aeco6": 88.41966957801421, "aeco12": null, "henry": 3.3, "d_henry": -0.34, "henry3": 26.570168359848118, "henry6": 36.536061303654954, "henry12": null, "basis": -2.72}, {"month": "2025-08", "aeco": 0.62, "d_aeco": 0.04, "aeco3": 112.74507344244104, "aeco6": 92.00598292462767, "aeco12": null, "henry": 2.89, "d_henry": -0.41, "henry3": 33.75218240928694, "henry6": 39.34597671559673, "henry12": null, "basis": -2.27}, {"month": "2025-09", "aeco": 0.9, "d_aeco": 0.28, "aeco3": 169.23861859183947, "aeco6": 114.66698833258728, "aeco12": null, "henry": 3.01, "d_henry": 0.12, "henry3": 31.779763905728853, "henry6": 34.63410291645964, "henry12": null, "basis": -2.11}, {"month": "2025-10", "aeco": 1.84, "d_aeco": 0.94, "aeco3": 112.37137377324962, "aeco6": 162.09409729252016, "aeco12": null, "henry": 3.35, "d_henry": 0.34, "henry3": 42.87192812192317, "henry6": 32.07981822352868, "henry12": null, "basis": -1.51}, {"month": "2025-11", "aeco": 2.38, "d_aeco": 0.54, "aeco3": 82.48014415627286, "aeco6": 161.52291670729068, "aeco12": null, "henry": 4.47, "d_henry": 1.12, "henry3": 44.42672062226655, "henry6": 52.571009232236854, "henry12": null, "basis": -2.09}, {"month": "2025-12", "aeco": 2.3, "d_aeco": -0.08, "aeco3": 130.84624356542477, "aeco6": 151.64182732799463, "aeco12": 112.58206355861307, "henry": 4.39, "d_henry": -0.08, "henry3": 53.3831598439107, "henry6": 53.21471383115425, "henry12": 43.62954124012442, "basis": -2.09}, {"month": "2026-01", "aeco": 1.79, "d_aeco": -0.51, "aeco3": 88.31235734205254, "aeco6": 117.3007204097054, "aeco12": 116.07749610978975, "henry": 4.27, "d_henry": -0.12, "henry3": 62.28553001363801, "henry6": 49.94227909093303, "henry12": 43.24410774339255, "basis": -2.48}, {"month": "2026-02", "aeco": 1.29, "d_aeco": -0.5, "aeco3": 52.698522589738104, "aeco6": 138.42235801458432, "aeco12": 121.21503307822277, "henry": 3.13, "d_henry": -1.14, "henry3": 57.56300904794466, "henry6": 68.02233424433345, "henry12": 53.94904556361507, "basis": -1.84}, {"month": "2026-03", "aeco": 1.29, "d_aeco": 0.0, "aeco3": 59.34005133496263, "aeco6": 132.12238571089617, "aeco12": 120.83333201467809, "henry": 3.04, "d_henry": -0.09, "henry3": 56.42764234897817, "henry6": 68.0647267929969, "henry12": 52.433421817518045, "basis": -1.75}, {"month": "2026-04", "aeco": 0.86, "d_aeco": -0.43, "aeco3": 74.53501260633594, "aeco6": 85.63102618951288, "aeco12": 126.50201157205596, "henry": 2.68, "d_henry": -0.36, "henry3": 49.52310249710697, "henry6": 67.38262755223032, "henry12": 50.673502841103655, "basis": -1.82}, {"month": "2026-05", "aeco": 1.2, "d_aeco": 0.34, "aeco3": 128.1351825492593, "aeco6": 94.04944580999491, "aeco12": 131.41818870689244, "henry": 2.94, "d_henry": 0.26, "henry3": 37.95022973691748, "henry6": 47.398332095583854, "henry12": 51.88198699077709, "basis": -1.74}, {"month": "2026-06", "aeco": 1.24, "d_aeco": 0.04, "aeco3": 128.6720139476647, "aeco6": 95.87511533609397, "aeco12": 128.22541915220424, "henry": 3.2, "d_henry": 0.26, "henry3": 42.96307434069508, "henry6": 52.09048235846273, "henry12": 52.4503959710121, "basis": -1.96}, {"month": "2026-07", "aeco": 1.1, "d_aeco": -0.14, "aeco3": 79.83190824597551, "aeco6": 92.77148590403112, "aeco12": 111.95579456138248, "henry": 2.94, "d_henry": -0.26, "henry3": 34.70829962575328, "henry6": 52.058411998721674, "henry12": 52.22489840095851, "basis": -1.84}, {"month": "2026-08", "aeco": 0.95, "d_aeco": -0.15, "aeco3": 33.52143705593382, "aeco6": 84.38594647266854, "aeco12": 113.69651249635768, "henry": 2.77, "d_henry": -0.17, "henry3": 31.680208555938776, "henry6": 31.26627101759059, "henry12": 50.83929720730357, "basis": -1.82}, {"month": "2026-09", "aeco": 1.1, "d_aeco": 0.15, "aeco3": 56.15338401625573, "aeco6": 88.93620864072335, "aeco12": 108.51349146406857, "henry": 2.95, "d_henry": 0.18, "henry3": 27.371582303517073, "henry6": 33.29240239038575, "henry12": 51.098773589760626, "basis": -1.85}, {"month": "2026-10", "aeco": 1.33, "d_aeco": 0.23, "aeco3": 63.412264707020796, "aeco6": 64.57834191743336, "aeco12": 80.81036035971412, "henry": 3.0, "d_henry": 0.05, "henry3": 21.435181288337365, "henry6": 26.203330291320125, "henry12": 49.784732502349804, "basis": -1.67}, {"month": "2026-11", "aeco": 1.39, "d_aeco": 0.06, "aeco3": 25.928773198121192, "aeco6": 47.19555281311529, "aeco12": 75.24617655073355, "henry": 3.2, "d_henry": 0.2, "henry3": 9.39220462410124, "henry6": 24.555745276159584, "henry12": 39.06320228808758, "basis": -1.81}], "storage": [{"month": "2026-05", "bcm": 21.8827067}, {"month": "2026-06", "bcm": 23.936480600000003}, {"month": "2026-07", "bcm": 25.9040041}, {"month": "2026-08", "bcm": 28.077844600000002}, {"month": "2026-09", "bcm": 30.024739699999998}, {"month": "2026-10", "bcm": 30.693630199999998}]}, $=id=>document.getElementById(id), teal='#008579', blue='#335db2',red='#c74745';
+const fmt=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const month=s=>new Date(s+'-01T12:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+const signed=(n,d=2)=>(n>0?'+':'')+fmt(n,d);
+let csv='';
+function chart(id,rows,lines,bars=false,d=2){
+ const el=$(id), W=Math.max(285,el.clientWidth),H=190,L=d===0?69:46,R=W-13,B=158,T=13;
+ const values=lines.flatMap(([k])=>rows.map(r=>r[k])).filter(v=>v!=null);
+ if(!values.length){el.innerHTML='Insufficient history for this window';return}
+ let lo=Math.min(...values),hi=Math.max(...values);
+ if(bars||id==='equity'){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+ if(lo===hi){hi++;lo--}
+ const step=(R-L)/(rows.length-1+Number(bars)),x=i=>L+(i+(bars?.5:0))*step,y=v=>B-(v-lo)/(hi-lo)*(B-T);
+ let svg='<svg role="img" aria-label="'+id+' monthly chart" viewBox="0 0 '+W+' '+H+'">';
+ const line=(a,b,c,e,color)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+e+'" stroke="'+color+'"/>';
+ const label=(a,b,t,align)=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'" font-size="11" fill="#526b7a">'+t+'</text>';
+ for(let j=0;j<=4;j++){
+  let v=lo+(hi-lo)*j/4;
+  svg+=line(L,y(v),R,y(v),'#e0e8ed')+label(L-7,y(v)+4,fmt(v,d), 'end');
+ }
+ if(lo<=0&&hi>=0)svg+=line(L,y(0),R,y(0),'#91a6b5');
+ let count=Math.min(rows.length,W<420?3:5);
+ for(let j=0;j<count;j++){
+  const i=Math.round(j*(rows.length-1)/(count-1));
+  svg+=label(x(i),B+21,month(rows[i].month).replace(' 20',' ’'),j===0?'start':j===count-1?'end':'middle');
+ }
+ for(const [key,name,color] of lines){
+  let path='';
+  rows.forEach((r,i)=>{
+   const v=r[key];if(v==null)return;
+   if(bars)svg+='<rect rx="2" x="'+(x(i)-step*.35)+'" y="'+Math.min(y(0),y(v))+'" width="'+step*.7+'" height="'+Math.abs(y(v)-y(0))+'" fill="'+(id==='pnl'&&v<0?red:color)+'"/>';
+   else path+=(path?'L':'M')+x(i)+','+y(v);
+  });
+  if(!bars){
+   svg+='<path d="'+path+'" stroke="'+color+'" fill="none" stroke-width="2.6" stroke-linejoin="round"/>';
+   rows.forEach((r,i)=>{if(r[key]!=null)svg+='<circle cx="'+x(i)+'" cy="'+y(r[key])+'" r="2.6" fill="'+color+'"/>'});
+  }
+ }
+ el.innerHTML=svg+'</svg><div class=legend>'+lines.map(([,name,c])=>'<span><i style="background:'+c+'"></i>'+name+'</span>').join('')+'</div><div hidden class=tip></div>';
+ const tip=el.lastChild;
+ el.onpointermove=e=>{
+  const px=e.clientX-el.getBoundingClientRect().left;
+  const r=rows[Math.max(0,Math.min(rows.length-1,Math.round((px-x(0))/step)))];
+  tip.hidden=false;tip.innerHTML=month(r.month)+lines.map(([k,n])=>'<br>'+n+' '+(r[k]==null?'—':fmt(r[k],d))).join('');
+  tip.style.left=Math.max(0,Math.min(px+6,W-tip.offsetWidth))+'px';
+ };
+ el.onpointerleave=()=>tip.hidden=true;
+}
+function draw(){
+ const rows=data.prices.slice(-Number($('span').value)), stocks=data.storage;
+ const last=rows.at(-1),prev=rows.at(-2),s=stocks.at(-1),w=$('win').value;
+ const a=Number($('qa').value),h=Number($('qh').value);
+ $('period').textContent=month(rows[0].month)+' – '+month(last.month)+'   /   Monthly research snapshot';
+ const card=(name,v,note)=>'<article><b class=label>'+name+'</b><strong>'+v+'</strong><small>'+note+'</small></article>';
+ $('cards').innerHTML=card('AECO near month','$'+fmt(last.aeco),signed(last.d_aeco)+' USD/MMBtu MoM')+
+ card('Henry Hub','$'+fmt(last.henry),signed(last.d_henry)+' USD/MMBtu MoM')+
+ card('Spread',fmt(last.basis),signed(last.basis-prev.basis)+' USD/MMBtu MoM')+
+ card('Canada · '+month(s.month),fmt(s.bcm)+' Bcm',signed(s.bcm-stocks.at(-2).bcm)+' Bcm MoM');
+ const move=Math.abs(last.basis)-Math.abs(prev.basis);
+ $('brief').textContent=month(last.month)+'  /  AECO averaged $'+fmt(Math.abs(last.basis))+
+ (last.basis<0?' below ':' above ')+'Henry Hub per MMBtu. The absolute gap '+(Math.abs(move)<1e-8?'was unchanged.':(move>0?'widened':'narrowed')+' by $'+fmt(Math.abs(move))+' from '+month(prev.month)+'.');
+ chart('prices',rows,[['aeco','AECO',teal],['henry','Henry Hub',blue]]);
+ chart('basis',rows,[['basis','Spread',blue]],true);
+ chart('stocks',stocks,[['bcm','Canada',teal]]);
+ chart('vol',rows,[['aeco'+w,'AECO',teal],['henry'+w,'Henry Hub',blue]],false,1);
+ let sum=0,peak=0,dd=0;
+ const cents=v=>Math.round(v*100)/100;
+ const book=rows.map((r,i)=>{
+  const A=i?cents(r.d_aeco*a):0,H=i?cents(r.d_henry*h):0,pnl=cents(A+H);
+  sum=cents(sum+pnl);peak=Math.max(sum,peak);dd=Math.min(dd,sum-peak);
+  return {month:r.month,aeco:r.aeco,henry:r.henry,spread:r.basis,aeco_qty:a,henry_qty:h,aeco_pnl:A,henry_pnl:H,pnl,cumulative:sum,drawdown:cents(sum-peak)};
+ });
+ const stat=(name,v)=>'<div><small>'+name+'</small><b>'+signed(v,2)+'</b></div>';
+ $('stats').innerHTML=stat('Net P&L',sum)+stat('Latest month',book.at(-1).pnl)+stat('Max drawdown',dd)+stat('AECO leg',book.reduce((t,r)=>t+r.aeco_pnl,0))+stat('Henry Hub leg',book.reduce((t,r)=>t+r.henry_pnl,0));
+ chart('pnl',book,[['pnl','Monthly USD',teal]],true,0);
+ chart('equity',book,[['cumulative','Cumulative USD',blue]],false,0);
+ const grid=[Object.keys(book[0]),...book.map(Object.values)];
+ csv=grid.map(row=>row.join(',')).join('\n');
+ $('ledger').innerHTML=grid.map((row,i)=>'<tr>'+row.map(v=>i?'<td>'+(typeof v==='number'?fmt(v):v)+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('');
+}
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='gas_ledger.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('reset').onclick=()=>{$('qa').value=10000;$('qh').value=-10000;draw()};
+document.querySelectorAll('select,input').forEach(el=>el.oninput=draw);
+window.onresize=draw;draw();
+</script></html>
